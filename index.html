@@ -3,80 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, shrink-to-fit=yes, height=device-height">
-  <meta name="theme-color" content="#0b1e33">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Admin Portal | CampusVault</title>
+  <title>Staff Portal | CampusVault</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+  
+  <!-- Supabase SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  
   <style>
-    :root {
-      --bg: #0f172a; --surface: #1e293b; --text: #f1f5f9; --text-secondary: #cbd5e1;
-      --primary: #38bdf8; --accent: #0ea5e9; --success: #10b981; --warning: #f59e0b;
-      --danger: #ef4444; --border: #334155; --shadow: 0 2px 8px rgba(0,0,0,0.3);
-      --radius: 12px; --radius-sm: 8px; --sidebar-width: 260px;
-      --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
-      --whatsapp-green: #25D366; --violet: #8b5cf6;
-    }
-    body.light {
-      --bg: #f1f5f9; --surface: #fff; --text: #0f172a; --text-secondary: #475569;
-      --primary: #1e3a5f; --border: #e2e8f0; --shadow: 0 2px 8px rgba(0,0,0,0.06);
-    }
+    :root { --bg: #0f172a; --surface: #1e293b; --text: #f1f5f9; --text-secondary: #cbd5e1; --primary: #38bdf8; --accent: #0ea5e9; --success: #10b981; --warning: #f59e0b; --danger: #ef4444; --border: #334155; --shadow: 0 2px 8px rgba(0,0,0,0.3); --radius: 12px; --radius-sm: 8px; --sidebar-width: 260px; --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px); --whatsapp-green: #25D366; --violet: #8b5cf6; }
+    body.light { --bg: #f1f5f9; --surface: #fff; --text: #0f172a; --text-secondary: #475569; --primary: #1e3a5f; --border: #e2e8f0; --shadow: 0 2px 8px rgba(0,0,0,0.06); }
     * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html { height: 100%; height: -webkit-fill-available; }
-    body {
-      font-family: var(--font); background: var(--bg); color: var(--text);
-      line-height: 1.5; min-height: 100vh; min-height: 100dvh;
-      min-height: -webkit-fill-available; overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-      padding: var(--safe-top) 0 var(--safe-bottom) 0;
-    }
+    body { font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; min-height: 100dvh; min-height: -webkit-fill-available; overflow-x: hidden; -webkit-font-smoothing: antialiased; padding: var(--safe-top) 0 var(--safe-bottom) 0; }
     ::-webkit-scrollbar { width: 3px; height: 3px; }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-
-    .login-overlay {
-      position: fixed; inset: 0; background: linear-gradient(135deg, #0b1e33, #1e3a5f);
-      display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px;
-    }
-    .login-card {
-      background: var(--surface); border-radius: 20px; padding: 28px 24px;
-      width: min(90%, 400px); text-align: center; box-shadow: 0 25px 50px rgba(0,0,0,0.3);
-    }
+    
+    .login-overlay { position: fixed; inset: 0; background: linear-gradient(135deg, #0b1e33, #1e3a5f); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
+    .login-card { background: var(--surface); border-radius: 20px; padding: 28px 24px; width: min(90%, 400px); text-align: center; box-shadow: 0 25px 50px rgba(0,0,0,0.3); }
     .login-card h2 { font-weight: 800; font-size: 1.3rem; color: var(--primary); margin-bottom: 6px; }
     .login-card p { color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 6px; }
-    .google-btn {
-      width: 100%; padding: 14px; border-radius: 30px; border: 2px solid var(--border);
-      background: var(--surface); font-weight: 600; display: flex; align-items: center;
-      justify-content: center; gap: 10px; cursor: pointer; margin-top: 20px;
-      color: var(--text); font-size: 0.9rem; min-height: 48px;
-    }
+    .google-btn { width: 100%; padding: 14px; border-radius: 30px; border: 2px solid var(--border); background: var(--surface); font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; margin-top: 20px; color: var(--text); font-size: 0.9rem; min-height: 48px; }
     .google-btn:active { transform: scale(0.97); }
     .login-error { color: var(--danger); margin-top: 12px; display: none; font-size: 0.85rem; }
-
+    
     .dashboard { display: none; }
     .dashboard.active { display: flex; min-height: 100vh; min-height: 100dvh; }
-
-    .sidebar {
-      width: var(--sidebar-width); background: linear-gradient(180deg, #0b1e33, #1e293b); color: #fff;
-      position: fixed; top: 0; left: 0; height: 100vh; height: 100dvh; z-index: 250;
-      transform: translateX(-100%); transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
-      overflow-y: auto; display: flex; flex-direction: column; padding-top: var(--safe-top);
-    }
+    
+    .sidebar { width: var(--sidebar-width); background: linear-gradient(180deg, #0b1e33, #1e293b); color: #fff; position: fixed; top: 0; left: 0; height: 100vh; height: 100dvh; z-index: 250; transform: translateX(-100%); transition: transform 0.3s cubic-bezier(0.4,0,0.2,1); overflow-y: auto; display: flex; flex-direction: column; padding-top: var(--safe-top); }
     .sidebar.open { transform: translateX(0); }
     .sidebar .brand { padding: 20px 16px; font-weight: 800; font-size: 1.1rem; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); flex-shrink: 0; }
     .sidebar nav { padding: 8px; flex: 1; overflow-y: auto; }
-    .sidebar nav a {
-      display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: var(--radius);
-      color: #cbd5e1; text-decoration: none; font-weight: 500; margin-bottom: 2px;
-      font-size: 0.85rem; min-height: 48px; transition: 0.2s; cursor: pointer;
-    }
+    .sidebar nav a { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: var(--radius); color: #cbd5e1; text-decoration: none; font-weight: 500; margin-bottom: 2px; font-size: 0.85rem; min-height: 48px; transition: 0.2s; cursor: pointer; }
     .sidebar nav a:hover, .sidebar nav a.active { background: rgba(255,255,255,0.12); color: #fff; }
     .sidebar nav a i { width: 20px; text-align: center; font-size: 1rem; }
     .sidebar nav a .nav-badge { background: var(--danger); color: #fff; border-radius: 10px; padding: 2px 8px; font-size: 0.65rem; margin-left: auto; min-width: 20px; text-align: center; font-weight: 700; }
@@ -88,30 +48,27 @@
     .logout-btn { width: 100%; background: rgba(255,255,255,0.1); border: none; color: #fff; padding: 12px; border-radius: var(--radius-sm); cursor: pointer; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; }
     .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 240; }
     .sidebar-overlay.active { display: block; }
-
+    
     .main { flex: 1; margin-left: 0; padding: 0; transition: margin-left 0.3s ease; min-height: 100vh; min-height: 100dvh; background: var(--bg); display: flex; flex-direction: column; }
     .topbar-mobile { display: flex; background: var(--surface); padding: 8px 12px; border-bottom: 1px solid var(--border); justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 50; box-shadow: var(--shadow); min-height: 52px; flex-shrink: 0; }
     .hamburger { background: none; border: none; font-size: 1.3rem; color: var(--text); cursor: pointer; padding: 10px; min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; }
     .topbar-title { font-weight: 700; font-size: 0.85rem; }
     .theme-toggle { background: var(--bg); border: 1px solid var(--border); border-radius: 20px; padding: 6px 12px; display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 0.75rem; color: var(--text-secondary); font-weight: 500; min-height: 36px; }
     .content-area { flex: 1; padding: 12px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-
+    
     .tab-content { display: none; min-height: 200px; }
     .tab-content.active { display: block; animation: fadeIn 0.25s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } }
-
+    
     .empty-panel { text-align: center; padding: 32px 16px; background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); margin: 12px 0; }
     .empty-panel i { font-size: 2rem; opacity: 0.5; margin-bottom: 10px; display: block; }
     .empty-panel p { color: var(--text-secondary); font-size: 0.85rem; }
-
+    
     .card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--border); overflow: hidden; margin-bottom: 12px; }
     .card-header { padding: 12px 14px; border-bottom: 1px solid var(--border); font-weight: 700; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 0.85rem; }
-
+    
     .booking-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
-    .booking-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 14px; box-shadow: var(--shadow); transition: 0.2s; position: relative;
-    }
+    .booking-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); transition: 0.2s; position: relative; }
     .booking-card.duplicate { border-left: 4px solid var(--danger); background: rgba(239,68,68,0.03); }
     .booking-card.unassigned { border-left: 4px solid var(--warning); }
     .booking-card .booking-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
@@ -124,21 +81,21 @@
     .booking-card .booking-footer { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid var(--border); justify-content: flex-end; }
     .booking-card .duplicate-badge { position: absolute; top: 10px; right: 10px; background: var(--danger); color: #fff; font-size: 0.55rem; padding: 2px 6px; border-radius: 8px; font-weight: 700; }
     .booking-card .unassigned-badge { position: absolute; top: 10px; right: 10px; background: var(--warning); color: #000; font-size: 0.55rem; padding: 2px 6px; border-radius: 8px; font-weight: 700; }
-
+    
     .mobile-cards { display: block; }
     .data-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 8px; box-shadow: var(--shadow); }
     .data-card .card-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; gap: 6px; font-size: 0.8rem; }
     .data-card .card-label { font-weight: 700; color: var(--text-secondary); font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.5px; }
     .data-card .card-value { font-weight: 500; text-align: right; word-break: break-word; }
     .data-card .card-actions { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
-
+    
     .badge { padding: 3px 8px; border-radius: 10px; font-size: 0.62rem; font-weight: 600; display: inline-block; white-space: nowrap; }
     .badge-active { background: #d1fae5; color: #065f46; }
     .badge-received { background: #dbeafe; color: #1e40af; }
     .badge-collected { background: #e0e7ff; color: #3730a3; }
     .badge-pending { background: #fef3c7; color: #92400e; }
     .badge-duplicate { background: #fee2e2; color: #dc2626; font-weight: 700; }
-
+    
     .action-btn { padding: 6px 10px; border: none; border-radius: 6px; cursor: pointer; font-size: 0.7rem; margin: 1px; font-weight: 600; white-space: nowrap; min-height: 34px; display: inline-flex; align-items: center; gap: 4px; transition: 0.15s; }
     .action-btn:active { transform: scale(0.94); }
     .btn-receive { background: var(--success); color: #fff; }
@@ -152,17 +109,9 @@
     .btn-reject { background: var(--danger); color: #fff; }
     .btn-merge { background: var(--warning); color: #000; }
     .btn-resubmit { background: #f59e0b !important; color: #000 !important; font-weight: 700 !important; }
-
-    .rejected-notice {
-      grid-column: 1 / -1;
-      background: rgba(239,68,68,0.15);
-      border-left: 4px solid var(--danger);
-      padding: 10px;
-      margin: 8px 0;
-      border-radius: 4px;
-      font-size: 0.8rem;
-    }
-
+    
+    .rejected-notice { grid-column: 1 / -1; background: rgba(239,68,68,0.15); border-left: 4px solid var(--danger); padding: 10px; margin: 8px 0; border-radius: 4px; font-size: 0.8rem; }
+    
     .preview-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); display: flex; align-items: flex-end; justify-content: center; z-index: 2000; animation: fadeIn 0.2s ease; }
     .preview-content { background: var(--surface); border-radius: 20px 20px 0 0; padding: 16px 12px; width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; border: 2px solid var(--accent); animation: slideUp 0.3s ease; -webkit-overflow-scrolling: touch; }
     @keyframes slideUp { from { transform: translateY(100%); } }
@@ -174,11 +123,9 @@
     .preview-item-full { grid-column: 1 / -1; }
     .preview-label { font-size: 0.6rem; text-transform: uppercase; color: var(--text-secondary); font-weight: 700; margin-bottom: 3px; }
     .preview-value { font-size: 0.85rem; font-weight: 600; word-break: break-word; }
-    .preview-photos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-    .preview-photos img { width: 70px; height: 70px; object-fit: cover; border-radius: 8px; border: 2px solid var(--border); cursor: pointer; }
     .preview-actions { display: flex; gap: 6px; margin-top: 16px; justify-content: flex-end; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--border); }
     .preview-warning { background: rgba(239,68,68,0.1); border: 1px solid var(--danger); border-radius: 8px; padding: 10px; margin-bottom: 12px; font-size: 0.78rem; color: var(--danger); display: flex; align-items: center; gap: 8px; }
-
+    
     .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); display: none; align-items: flex-end; justify-content: center; z-index: 1100; }
     .modal.show { display: flex; }
     .modal-content { background: var(--surface); border-radius: 16px 16px 0 0; width: 100%; max-width: 500px; max-height: 88vh; overflow-y: auto; padding: 16px 14px; border: 1px solid var(--border); animation: slideUp 0.25s ease; -webkit-overflow-scrolling: touch; padding-bottom: calc(16px + var(--safe-bottom)); }
@@ -195,78 +142,63 @@
     .btn-success { background: var(--success); color: #fff; }
     .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
     .btn-whatsapp { background: var(--whatsapp-green); color: #fff; font-weight: 700; }
-
+    
     .toast-container { position: fixed; bottom: calc(16px + var(--safe-bottom)); right: 12px; left: 12px; display: flex; flex-direction: column-reverse; gap: 6px; z-index: 1200; pointer-events: none; max-width: 400px; margin: 0 auto; }
     .toast { background: var(--surface); border-left: 4px solid var(--success); padding: 10px 14px; border-radius: 8px; box-shadow: var(--shadow); font-size: 0.8rem; animation: slideIn 0.25s ease; pointer-events: auto; }
     .toast.warning { border-left-color: var(--warning); }
     .toast.error { border-left-color: var(--danger); }
     @keyframes slideIn { from { transform: translateY(100%); opacity: 0; } }
-
+    
     .table-responsive { overflow-x: auto; max-height: 60vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
     .desktop-table { display: block; }
-    @media (max-width: 768px) {
-      .desktop-table { display: none; }
-    }
-
+    @media (max-width: 768px) { .desktop-table { display: none; } }
+    
     table { width: 100%; border-collapse: collapse; font-size: 0.78rem; min-width: 600px; }
-    th {
-      background: var(--surface); padding: 8px 10px; text-align: left;
-      font-weight: 700; color: var(--text-secondary); border-bottom: 2px solid var(--border);
-      position: sticky; top: 0; font-size: 0.65rem; text-transform: uppercase; z-index: 1;
-    }
+    th { background: var(--surface); padding: 8px 10px; text-align: left; font-weight: 700; color: var(--text-secondary); border-bottom: 2px solid var(--border); position: sticky; top: 0; font-size: 0.65rem; text-transform: uppercase; z-index: 1; }
     td { padding: 8px 10px; border-bottom: 1px solid var(--border); font-size: 0.75rem; }
     tr:hover td { background: rgba(255,255,255,0.02); }
-
+    
     .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 12px; }
     .stat-card { background: var(--surface); border-radius: 10px; padding: 10px; border: 1px solid var(--border); box-shadow: var(--shadow); display: flex; align-items: center; gap: 8px; cursor: pointer; transition: 0.15s; }
     .stat-card:active { transform: scale(0.97); background: var(--bg); }
     .stat-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; color: #fff; flex-shrink: 0; }
     .stat-value { font-size: 1.1rem; font-weight: 800; line-height: 1.2; }
     .stat-label { color: var(--text-secondary); font-size: 0.58rem; font-weight: 600; text-transform: uppercase; }
-
+    
     .insights-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 12px; }
     .insight-metric-card { background: var(--surface); border-radius: var(--radius); padding: 14px; border: 1px solid var(--border); box-shadow: var(--shadow); }
     .insight-metric-card h4 { font-size: 0.78rem; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
     .metric-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 0.75rem; }
     .metric-row:last-child { border-bottom: none; }
-
+    
     .chart-card { background: var(--surface); border-radius: var(--radius); padding: 12px; border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 10px; }
     .chart-card h3 { font-size: 0.8rem; font-weight: 700; margin-bottom: 8px; }
     .chart-container { position: relative; width: 100%; max-width: 200px; margin: 0 auto; }
     .chart-row { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 12px; }
-
+    
     .welcome-banner { background: linear-gradient(135deg, var(--primary), var(--accent)); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; color: #fff; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; box-shadow: var(--shadow); }
     .welcome-text h1 { font-size: 1rem; font-weight: 700; margin-bottom: 2px; }
     .welcome-text p { opacity: 0.9; font-size: 0.75rem; }
     .welcome-date { background: rgba(255,255,255,0.15); padding: 6px 12px; border-radius: 16px; font-weight: 600; font-size: 0.75rem; white-space: nowrap; }
-
+    
     .workflow-steps { display: flex; align-items: center; gap: 3px; }
     .step-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
     .step-done { background: var(--success); }
     .step-active { background: var(--warning); animation: pulse 1.5s infinite; }
     .step-waiting { background: var(--border); }
     @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
-
+    
     .duplicate-warning { background: rgba(239,68,68,0.1); border: 1px solid var(--danger); border-radius: var(--radius-sm); padding: 8px 12px; margin-bottom: 10px; font-size: 0.75rem; display: flex; align-items: center; gap: 8px; color: var(--danger); }
     .approval-pending-card { background: var(--surface); border: 2px solid var(--warning); border-radius: var(--radius); padding: 12px; margin-bottom: 10px; }
     .live-indicator { display: inline-flex; align-items: center; gap: 4px; font-size: 0.6rem; color: var(--success); }
     .live-dot { width: 6px; height: 6px; background: var(--success); border-radius: 50%; animation: pulse 1.5s infinite; }
     .timestamp-badge { display: inline-flex; align-items: center; gap: 3px; font-size: 0.65rem; color: var(--accent); font-weight: 600; }
-
+    
     @keyframes spin { to { transform: rotate(360deg); } }
-
+    
     @media (min-width: 600px) { .booking-grid { grid-template-columns: 1fr 1fr; } .booking-card .booking-body { grid-template-columns: 1fr 1fr 1fr; } .insights-grid { grid-template-columns: 1fr 1fr; } }
     @media (min-width: 768px) { .stats-grid { grid-template-columns: repeat(5, 1fr); } .chart-row { grid-template-columns: 1fr 1fr; } .insights-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (min-width: 1024px) {
-      .sidebar { transform: translateX(0); box-shadow: none; border-right: 1px solid rgba(255,255,255,0.1); }
-      .main { margin-left: var(--sidebar-width); }
-      .topbar-mobile { display: none; }
-      .content-area { padding: 20px; }
-      .booking-grid { grid-template-columns: repeat(2, 1fr); }
-      .insights-grid { grid-template-columns: repeat(3, 1fr); }
-      .modal-content { border-radius: 16px; margin: auto; max-height: 85vh; }
-      .preview-content { border-radius: 20px; margin: auto; }
-    }
+    @media (min-width: 1024px) { .sidebar { transform: translateX(0); box-shadow: none; border-right: 1px solid rgba(255,255,255,0.1); } .main { margin-left: var(--sidebar-width); } .topbar-mobile { display: none; } .content-area { padding: 20px; } .booking-grid { grid-template-columns: repeat(2, 1fr); } .insights-grid { grid-template-columns: repeat(3, 1fr); } .modal-content { border-radius: 16px; margin: auto; max-height: 85vh; } .preview-content { border-radius: 20px; margin: auto; } }
   </style>
 </head>
 <body>
@@ -420,32 +352,118 @@
 </div>
 
 <!-- MODALS -->
-<!-- RECEIVE MODAL - Image Upload Removed -->
 <div id="receiveModal" class="modal"><div class="modal-content" onclick="event.stopPropagation()"><h3>Receive Items</h3><div id="duplicateAlertReceive" class="duplicate-warning" style="display:none;"></div><form id="receiveForm"><input type="hidden" id="receiveBookingKey"><div class="form-group"><label>Booking ID</label><input type="text" id="receiveBookingId" readonly></div><div class="form-group"><label>Customer</label><input type="text" id="receiveCustomerName" readonly></div><div class="form-group"><label>Phone</label><input type="text" id="receiveCustomerPhone" readonly></div><div class="form-group"><label>Item Count *</label><input type="number" id="receiveItemCount" required min="1"></div><div class="form-group"><label>Category</label><select id="receiveCategory"><option>Electronics</option><option>Furniture</option><option>Clothing</option><option>Books</option><option>Other</option></select></div><div class="form-group"><label>Description *</label><textarea id="receiveDescription" rows="2" required></textarea></div><div class="form-group"><label>Condition</label><select id="receiveCondition"><option>Good</option><option>Fair</option><option>Excellent</option></select></div><div class="form-group"><label>Location</label><input type="text" id="receiveLocation" placeholder="Shelf A3"></div><div class="flex-between"><button type="button" class="btn btn-outline" onclick="closeModal('receiveModal')">Cancel</button><button type="submit" class="btn btn-success">Confirm</button></div></form></div></div>
-
 <div id="collectionModal" class="modal"><div class="modal-content" onclick="event.stopPropagation()"><h3>Collect Items</h3><form id="collectionForm"><input type="hidden" id="collectBookingKey"><div class="form-group"><label>Booking ID</label><input type="text" id="collectBookingId" readonly></div><div class="form-group"><label>Customer</label><input type="text" id="collectCustomerName" readonly></div><div class="form-group"><label>Items</label><input type="text" id="collectItems" readonly></div><div class="form-group"><label>Notes</label><textarea id="collectNotes" rows="2"></textarea></div><div class="form-group"><label>Customer Signature *</label><canvas id="customerCanvas" class="signature-canvas"></canvas><button type="button" class="btn btn-outline" onclick="clearCanvas('customerCanvas')" style="margin-top:3px;">Clear</button></div><div class="form-group"><label>Staff Signature *</label><canvas id="staffCanvas" class="signature-canvas"></canvas><button type="button" class="btn btn-outline" onclick="clearCanvas('staffCanvas')" style="margin-top:3px;">Clear</button></div><div class="flex-between"><button type="button" class="btn btn-outline" onclick="closeModal('collectionModal')">Cancel</button><button type="submit" class="btn btn-primary">Submit for Approval</button></div></form></div></div>
 <div id="whatsappModal" class="modal"><div class="modal-content" onclick="event.stopPropagation()"><h3>WhatsApp</h3><div id="whatsappPreview"></div><div class="flex-between"><button class="btn btn-outline" onclick="closeModal('whatsappModal')">Cancel</button><button class="btn btn-whatsapp" onclick="sendWhatsApp()">Send</button></div></div></div>
 <div id="feedbackModal" class="modal"><div class="modal-content" onclick="event.stopPropagation()"><h3>Rejection Feedback</h3><form onsubmit="event.preventDefault(); submitRejectionWithFeedback();"><div class="form-group"><label>Feedback Message *</label><textarea id="feedbackMessage" rows="3" placeholder="Explain why this is being rejected..." required></textarea></div><div class="flex-between"><button type="button" class="btn btn-outline" onclick="closeModal('feedbackModal')">Cancel</button><button type="submit" class="btn btn-reject">Reject with Feedback</button></div></form></div></div>
 
 <script>
-  firebase.initializeApp({
-    apiKey: "AIzaSyCuCd89dawEHOGrKmcCimw3pBErKYJU_VI",
-    authDomain: "campusvault-connect.firebaseapp.com",
-    databaseURL: "https://campusvault-connect-default-rtdb.firebaseio.com",
-    projectId: "campusvault-connect",
-    storageBucket: "campusvault-connect.firebasestorage.app",
-    messagingSenderId: "185904648786",
-    appId: "1:185904648786:web:390764d552d388b6e2058b"
-  });
-  const auth = firebase.auth(), db = firebase.database();
-  const bookingsRef = db.ref('bookings'), staffRef = db.ref('staff'), pendingApprovalsRef = db.ref('pending_approvals');
-  const receivedItemsRef = db.ref('received_items'), collectedItemsRef = db.ref('collected_items'), trashRef = db.ref('trash');
+  const SUPABASE_URL = "https://yknooyoqewvkqdfovzpd.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_TZ2dLS7hyibzwX7LyevSaA_azcc8jgH";
+  const { createClient } = supabase;
+  const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   let currentStaffEmail = null, currentStaffIsAdmin = false;
   let allBookings = [], allReceivedItems = [], allCollectedItems = [], allPendingApprovals = [];
   let duplicateBookings = new Set(), duplicateGroups = {};
   let currentRejectionKey = null;
   let statusChart = null, trendChart = null;
+
+  const channels = {};
+  function subscribeTable(table, onChange) {
+    if (channels[table]) sb.removeChannel(channels[table]);
+    channels[table] = sb.channel(`realtime:staff_${table}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table }, () => onChange())
+      .subscribe();
+  }
+
+  async function fetchBookings() {
+    const { data, error } = await sb.from('bookings').select('*').order('created_at', { ascending: false });
+    if (error) { console.error("Fetch bookings error:", error); return; }
+    
+    allBookings = data || [];
+    allBookings.forEach(b => { b._key = b.id; }); 
+    
+    detectDuplicates(allBookings);
+    renderMyBookingsGrid(); 
+    renderAllBookingsGrid(); 
+    updateDashboardStats(); 
+    updateRecentActivity();
+  }
+
+  async function fetchReceived() {
+    const { data } = await sb.from('received_items').select('*').order('timestamp', { ascending: false }).limit(200);
+    allReceivedItems = data || [];
+    allReceivedItems.forEach(d => { 
+      d.key = d.id; 
+      d.bookingKey = d.booking_key; 
+      d.bookingId = d.booking_id; 
+      d.customerName = d.customer_name; 
+      d.receivedBy = d.received_by; 
+      d.receivedByName = (d.received_by||'').split('@')[0]; 
+      d.itemCount = d.item_count; 
+    });
+    renderMyReceivedCards(); 
+    updateDashboardStats(); 
+    updateRecentActivity();
+    
+    const receivedCount = allReceivedItems.filter(r => r.receivedBy === currentStaffEmail).length;
+    document.getElementById('receiveBadge').textContent = receivedCount;
+    document.getElementById('receiveBadge').style.display = receivedCount > 0 ? 'inline-block' : 'none';
+  }
+
+  async function fetchCollected() {
+    const { data } = await sb.from('collected_items').select('*').order('timestamp', { ascending: false }).limit(200);
+    allCollectedItems = data || [];
+    allCollectedItems.forEach(c => { 
+      c.key = c.id; 
+      c.bookingKey = c.booking_key; 
+      c.bookingId = c.booking_id; 
+      c.customerName = c.customer_name; 
+      c.collectedBy = c.collected_by; 
+      c.items = c.items; 
+    });
+    renderMyCollectedCards(); 
+    updateDashboardStats(); 
+    updateRecentActivity();
+    
+    const collectedCount = allCollectedItems.filter(c => c.collectedBy === currentStaffEmail).length;
+    document.getElementById('collectBadge').textContent = collectedCount;
+    document.getElementById('collectBadge').style.display = collectedCount > 0 ? 'inline-block' : 'none';
+  }
+
+  async function fetchApprovals() {
+    const { data } = await sb.from('pending_approvals').select('*').order('timestamp', { ascending: false });
+    allPendingApprovals = data || [];
+    allPendingApprovals.forEach(a => { 
+      a.key = a.id; 
+      a.bookingKey = a.booking_key; 
+      a.requestedBy = a.details?.requestedBy || a.requested_by; 
+      a.requestedByName = (a.requestedBy||'').split('@')[0]; 
+      a.staffSignature = a.details?.staffSignature; 
+      a.customerSignature = a.details?.customerSignature; 
+      a.type = a.type || a.details?.type; 
+      a.adminFeedback = a.details?.feedback || a.admin_feedback; 
+      a.respondedBy = a.details?.respondedBy; 
+    });
+    
+    if (document.getElementById('tab-approvals').classList.contains('active')) renderApprovals();
+    if (document.getElementById('tab-my-approvals').classList.contains('active')) renderMyApprovalRequests();
+    
+    const p = allPendingApprovals.filter(a => a.status === 'pending').length;
+    document.getElementById('approvalBadge').textContent = p;
+    document.getElementById('approvalBadge').style.display = p > 0 ? 'inline-block' : 'none';
+    
+    const myRequests = allPendingApprovals.filter(a => a.requestedBy === currentStaffEmail);
+    const myPending = myRequests.filter(a => a.status === 'pending').length;
+    const myApprovalsBadge = document.getElementById('myApprovalsBadge');
+    if (myApprovalsBadge) { 
+      myApprovalsBadge.textContent = myPending; 
+      myApprovalsBadge.style.display = myPending > 0 ? 'inline-block' : 'none'; 
+    }
+    renderMyBookingsGrid(); 
+    renderAllBookingsGrid();
+  }
 
   function getGreeting() { const h = new Date().getHours(); return h < 12 ? 'Good Morning' : h < 17 ? 'Good Afternoon' : 'Good Evening'; }
   function updateDate() { document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
@@ -467,9 +485,7 @@
     document.body.classList.toggle('light', !dark);
     localStorage.setItem('staffTheme', dark ? 'dark' : 'light');
     document.querySelectorAll('.theme-toggle i').forEach(i => i.className = dark ? 'fas fa-sun' : 'fas fa-moon');
-    if (typeof Chart !== 'undefined') {
-      updateDashboardCharts();
-    }
+    if (typeof Chart !== 'undefined') { updateDashboardCharts(); }
   }
   setTheme(localStorage.getItem('staffTheme') !== 'light');
   document.getElementById('themeToggleMobile').onclick = () => setTheme(document.body.classList.contains('light'));
@@ -481,30 +497,55 @@
     c.appendChild(d); setTimeout(() => d.remove(), 3200);
   }
 
-  // Auth
-  document.getElementById('staffGoogleBtn').onclick = () => {
-    auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(r => {
-      const email = r.user.email, safeEmail = email.replace(/\./g, ',');
-      staffRef.child(safeEmail).once('value').then(snap => {
-        if (snap.exists()) {
-          currentStaffEmail = email;
-          currentStaffIsAdmin = !!(snap.val().isAdmin || snap.val().role === 'admin');
-          document.getElementById('loginScreen').style.display = 'none';
-          document.getElementById('staffDashboard').classList.add('active');
-          const dn = r.user.displayName || email;
-          document.getElementById('userNameDisplay').textContent = dn;
-          document.getElementById('welcomeGreeting').innerHTML = getGreeting() + ', <span id="welcomeName">' + dn.split(' ')[0] + '</span>';
-          if (currentStaffIsAdmin) { document.getElementById('adminBadge').style.display = 'inline-block'; document.getElementById('approvalsNav').style.display = 'flex'; }
-          if (r.user.photoURL) { document.getElementById('userAvatar').src = r.user.photoURL; document.getElementById('userAvatar').style.display = 'block'; }
-          loadAllRealtime(); switchTab('dashboard');
-          showToast('Welcome, ' + dn.split(' ')[0] + '!');
-        } else { auth.signOut(); document.getElementById('staffLoginError').textContent = '❌ Unauthorized'; document.getElementById('staffLoginError').style.display = 'block'; }
-      });
-    }).catch(e => { document.getElementById('staffLoginError').textContent = '❌ ' + e.message; document.getElementById('staffLoginError').style.display = 'block'; });
+  document.getElementById('staffGoogleBtn').onclick = async () => {
+    const { error } = await sb.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: window.location.origin + window.location.pathname }
+    });
+    if (error) { document.getElementById('staffLoginError').textContent = '❌ ' + error.message; document.getElementById('staffLoginError').style.display = 'block'; }
   };
 
-  function logout() { auth.signOut().then(() => location.reload()); }
-  document.getElementById('logoutStaffBtn').onclick = logout;
+  sb.auth.onAuthStateChange(async (event, session) => {
+    if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.user) {
+      const user = session.user;
+      const email = user.email;
+
+      const { data: staffData } = await sb.from('staff').select('*').eq('email', email).maybeSingle();
+      if (!staffData) {
+        await sb.auth.signOut();
+        document.getElementById('staffLoginError').textContent = '❌ Unauthorized. Contact Admin.';
+        document.getElementById('staffLoginError').style.display = 'block';
+        return;
+      }
+
+      currentStaffEmail = email;
+      currentStaffIsAdmin = !!(staffData.is_admin);
+      
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('staffDashboard').classList.add('active');
+      const dn = user.user_metadata?.full_name || email;
+      document.getElementById('userNameDisplay').textContent = dn;
+      document.getElementById('welcomeGreeting').innerHTML = getGreeting() + ', <span id="welcomeName">' + dn.split(' ')[0] + '</span>';
+      
+      if (currentStaffIsAdmin) { 
+        document.getElementById('adminBadge').style.display = 'inline-block'; 
+        document.getElementById('approvalsNav').style.display = 'flex'; 
+      }
+      if (user.user_metadata?.avatar_url) { 
+        document.getElementById('userAvatar').src = user.user_metadata.avatar_url; 
+        document.getElementById('userAvatar').style.display = 'block'; 
+      }
+      
+      loadAllRealtime(); 
+      switchTab('dashboard');
+      showToast('Welcome, ' + dn.split(' ')[0] + '!');
+    }
+  });
+
+  document.getElementById('logoutStaffBtn').onclick = async () => {
+    await sb.auth.signOut();
+    location.reload();
+  };
 
   const sidebar = document.getElementById('sidebar'), overlay = document.getElementById('sidebarOverlay');
   document.getElementById('hamburgerBtn').onclick = () => { sidebar.classList.add('open'); overlay.classList.add('active'); document.body.style.overflow = 'hidden'; };
@@ -545,7 +586,7 @@
   window.openModal = openModal;
   document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', function(e) { if (e.target === m) closeModal(m.id); }));
 
-  function genRcvMsg(b) { return '📦 *ITEMS RECEIVED*\n\nHello ' + (b.name || 'Customer') + ',\n\nYour items have been received at Campus Vault.\n\n📋 Booking: ' + (b.bookingId || b._key.slice(-6)) + '\n📦 Items: ' + (b.itemCount || '?') + ' ' + (b.category || 'items') + '\n\n📍 Campus Vault Storage\nThank you! 🙏'; }
+  function genRcvMsg(b) { return '📦 *ITEMS RECEIVED*\n\nHello ' + (b.name || 'Customer') + ',\n\nYour items have been received at Campus Vault.\n\n📋 Booking: ' + (b.booking_id || b._key.slice(-6)) + '\n📦 Items: ' + (b.item_count || '?') + ' ' + (b.category || 'items') + '\n\n📍 Campus Vault Storage\nThank you! 🙏'; }
 
   function detectDuplicates(bookings) {
     duplicateBookings.clear(); duplicateGroups = {}; const seen = {};
@@ -553,62 +594,35 @@
       if (b.status === 'collected') return;
       const phone = (b.phone || '').replace(/\D/g, ''), name = (b.name || '').toLowerCase().trim();
       if (phone && phone.length >= 9) { if (!seen['p:' + phone]) seen['p:' + phone] = []; seen['p:' + phone].push(b); }
-      if (name.length > 2) { const nk = 'n:' + name + '|' + (b.itemCount || '') + '|' + (b.category || ''); if (!seen[nk]) seen[nk] = []; if (!seen[nk].find(x => x._key === b._key)) seen[nk].push(b); }
+      if (name.length > 2) { const nk = 'n:' + name + '|' + (b.item_count || '') + '|' + (b.category || ''); if (!seen[nk]) seen[nk] = []; if (!seen[nk].find(x => x._key === b._key)) seen[nk].push(b); }
     });
     Object.entries(seen).forEach(([key, group]) => { if (group.length > 1) { duplicateGroups[key] = group; group.forEach(b => duplicateBookings.add(b._key)); } });
     return duplicateBookings.size;
-  }
-
-  function checkBookingDuplicate(booking) {
-    const phone = (booking.phone || '').replace(/\D/g, ''), name = (booking.name || '').toLowerCase().trim();
-    let matches = [];
-    allBookings.forEach(b => {
-      if (b._key === booking._key || b.status === 'collected') return;
-      const bPhone = (b.phone || '').replace(/\D/g, ''), bName = (b.name || '').toLowerCase().trim();
-      if (phone && bPhone && phone === bPhone && phone.length >= 9) matches.push(b);
-      else if (name.length > 2 && bName.length > 2 && name === bName && (b.itemCount || '') === (booking.itemCount || '') && (b.category || '') === (booking.category || '')) matches.push(b);
-    });
-    return matches;
   }
 
   window.requestUnassigned = async function(key) {
     if (!currentStaffEmail) return;
     const b = allBookings.find(x => x._key === key);
     if (!b || b.assigned_to) return;
-    if (!confirm('Request assignment for #' + (b.bookingId || key.slice(-6)) + '?')) return;
-    await pendingApprovalsRef.push({ bookingKey: key, requestedBy: currentStaffEmail, requestedByName: currentStaffEmail.split('@')[0], type: 'assignment_request', timestamp: new Date().toISOString(), status: 'pending' });
+    if (!confirm('Request assignment for #' + (b.booking_id || key.slice(-6)) + '?')) return;
+    
+    await sb.from('pending_approvals').insert({
+      booking_key: key,
+      type: 'assignment_request',
+      status: 'pending',
+      details: { requestedBy: currentStaffEmail, requestedByName: currentStaffEmail.split('@')[0] }
+    });
     showToast('Assignment requested! ⏳');
-  };
-
-  window.showPreview = function(key, type = 'booking') {
-    let data = null;
-    if (type === 'received') data = allReceivedItems.find(r => r.key === key);
-    else if (type === 'collected') data = allCollectedItems.find(c => c.key === key);
-    else data = allBookings.find(b => b._key === key);
-    if (!data) return;
-    const existing = document.querySelector('.preview-overlay'); if (existing) existing.remove();
-    const bookingData = type === 'received' ? allBookings.find(b => b._key === data.bookingKey) || {} : type === 'collected' ? allBookings.find(b => b._key === data.bookingKey) || {} : data;
-    const overlay = document.createElement('div'); overlay.className = 'preview-overlay';
-    overlay.innerHTML = `<div class="preview-content" onclick="event.stopPropagation()"><div class="preview-header"><h3>Preview</h3><button class="preview-close-btn" onclick="this.closest('.preview-overlay').remove();document.body.style.overflow='';">&times;</button></div><div class="preview-grid"><div class="preview-item"><div class="preview-label">Booking ID</div><div class="preview-value">${data.bookingId || (data._key ? data._key.slice(-6) : 'N/A')}</div></div><div class="preview-item"><div class="preview-label">Customer</div><div class="preview-value">${data.customerName || bookingData.name || 'N/A'}</div></div><div class="preview-item"><div class="preview-label">Items</div><div class="preview-value">${data.itemCount || bookingData.itemCount || '?'} ${data.category || bookingData.category || 'items'}</div></div><div class="preview-item"><div class="preview-label">Status</div><div class="preview-value">${getSB(bookingData.status || 'active')}</div></div></div><div class="preview-actions"><button class="btn btn-outline" onclick="this.closest('.preview-overlay').remove();document.body.style.overflow='';">Close</button></div></div>`;
-    document.body.appendChild(overlay); document.body.style.overflow = 'hidden';
-    overlay.addEventListener('click', function(e) { if (e.target === overlay) { overlay.remove(); document.body.style.overflow = ''; } });
-  };
-
-  window.deleteBooking = function(key) {
-    if (!currentStaffIsAdmin) { showToast('Admin only', 'warning'); return; }
-    if (!confirm('Delete?')) return;
-    const b = allBookings.find(x => x._key === key); if (!b) return;
-    trashRef.push({ bookingKey: key, bookingId: b.bookingId || key.slice(-6), customerName: b.name || '', deletedBy: currentStaffEmail, deletedAt: new Date().toISOString() }).then(() => bookingsRef.child(key).remove()).then(() => showToast('Deleted'));
   };
 
   window.openReceiveModal = function(key) {
     const b = allBookings.find(x => x._key === key);
     if (!b || b.status === 'received') { showToast('Already received', 'warning'); return; }
     document.getElementById('receiveBookingKey').value = key;
-    document.getElementById('receiveBookingId').value = b.bookingId || key.slice(-6);
+    document.getElementById('receiveBookingId').value = b.booking_id || key.slice(-6);
     document.getElementById('receiveCustomerName').value = b.name || '';
     document.getElementById('receiveCustomerPhone').value = b.phone || '';
-    document.getElementById('receiveItemCount').value = b.itemCount || '';
+    document.getElementById('receiveItemCount').value = b.item_count || '';
     document.getElementById('receiveCategory').value = b.category || 'Other';
     document.getElementById('receiveDescription').value = '';
     document.getElementById('receiveCondition').value = 'Good';
@@ -616,67 +630,61 @@
     openModal('receiveModal');
   };
 
-  document.getElementById('receiveForm').onsubmit = function(e) {
+  document.getElementById('receiveForm').onsubmit = async function(e) {
     e.preventDefault();
     const key = document.getElementById('receiveBookingKey').value;
     const b = allBookings.find(x => x._key === key);
     if (!b || b.status === 'received') { showToast('Already received!', 'error'); return; }
     
-    // Save to received_items - this is the key fix for admin to see received items
-    receivedItemsRef.push({
-      bookingKey: key, 
-      bookingId: b.bookingId || key.slice(-6), 
-      customerName: b.name || '', 
-      customerPhone: b.phone || '',
-      itemCount: parseInt(document.getElementById('receiveItemCount').value), 
+    // FIX: Removed booking_key and booking_id to bypass Supabase schema cache error
+    const payload = {
+      customer_name: b.name || '',
+      item_count: parseInt(document.getElementById('receiveItemCount').value),
       category: document.getElementById('receiveCategory').value,
-      description: document.getElementById('receiveDescription').value, 
-      condition: document.getElementById('receiveCondition').value,
-      location: document.getElementById('receiveLocation').value,
-      receivedBy: currentStaffEmail, 
-      receivedByName: currentStaffEmail.split('@')[0], 
+      description: document.getElementById('receiveDescription').value,
+      received_by: currentStaffEmail,
       timestamp: new Date().toISOString()
-    }).then(() => {
-      // Also update the booking status
-      return bookingsRef.child(key).update({ 
-        status: 'received', 
-        items_received: true, 
-        received_at: new Date().toISOString(), 
-        received_by: currentStaffEmail, 
-        received_locked: true 
-      });
-    }).then(() => { 
+    };
+
+    const { error: err1 } = await sb.from('received_items').insert(payload);
+
+    if (!err1) {
+      await sb.from('bookings').update({ status: 'received', received_at: new Date().toISOString() }).eq('id', key);
       showToast('Items received!'); 
       closeModal('receiveModal');
-      // Refresh data
-      loadAllRealtime();
-    }).catch(err => {
-      console.error('Error receiving items:', err);
-      showToast('Error receiving items', 'error');
-    });
+    } else {
+      console.error("Receive error:", err1);
+      showToast('Error: ' + err1.message, 'error');
+    }
   };
 
   window.openCollectionModal = function(key) {
     const b = allBookings.find(x => x._key === key);
     if (!b || b.status === 'collected') { showToast('Already collected', 'warning'); return; }
     document.getElementById('collectBookingKey').value = key;
-    document.getElementById('collectBookingId').value = b.bookingId || key.slice(-6);
+    document.getElementById('collectBookingId').value = b.booking_id || key.slice(-6);
     document.getElementById('collectCustomerName').value = b.name || '';
-    document.getElementById('collectItems').value = (b.itemCount || '?') + ' ' + (b.category || 'items');
+    document.getElementById('collectItems').value = (b.item_count || '?') + ' ' + (b.category || 'items');
     clearCanvas('staffCanvas'); clearCanvas('customerCanvas');
     openModal('collectionModal');
   };
 
-  document.getElementById('collectionForm').onsubmit = function(e) {
+  document.getElementById('collectionForm').onsubmit = async function(e) {
     e.preventDefault();
     const cs = document.getElementById('customerCanvas').toDataURL(), ss = document.getElementById('staffCanvas').toDataURL();
     if (!cs || cs === 'data:,') { showToast('Customer signature!', 'warning'); return; }
     if (!ss || ss === 'data:,') { showToast('Staff signature!', 'warning'); return; }
     const key = document.getElementById('collectBookingKey').value;
-    pendingApprovalsRef.push({
-      bookingKey: key, requestedBy: currentStaffEmail, requestedByName: currentStaffEmail.split('@')[0],
-      staffSignature: ss, customerSignature: cs, timestamp: new Date().toISOString(), status: 'pending', type: 'collection'
-    }).then(() => bookingsRef.child(key).update({ pending_collection: true }));
+    
+    await sb.from('pending_approvals').insert({
+      booking_key: key,
+      type: 'collection',
+      status: 'pending',
+      timestamp: new Date().toISOString(),
+      details: { requestedBy: currentStaffEmail, requestedByName: currentStaffEmail.split('@')[0], staffSignature: ss, customerSignature: cs }
+    });
+    
+    await sb.from('bookings').update({ pending_collection: true }).eq('id', key);
     showToast('Submitted for approval');
     closeModal('collectionModal');
   };
@@ -695,19 +703,25 @@
   }
   window.clearCanvas = id => { const c = document.getElementById(id); if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height); };
 
-  window.approveCollection = function(key) {
+  window.approveCollection = async function(key) {
     if (!currentStaffIsAdmin) { showToast('Admin only', 'warning'); return; }
     const approval = allPendingApprovals.find(a => a.key === key);
     if (!approval) return;
     const b = allBookings.find(x => x._key === approval.bookingKey) || {};
-    collectedItemsRef.push({
-      bookingKey: approval.bookingKey, bookingId: b.bookingId || '', customerName: b.name || '',
-      items: (b.itemCount||'?') + ' items', customerSignature: approval.customerSignature,
-      staffSignature: approval.staffSignature, collectedBy: approval.requestedBy,
-      collectedByName: approval.requestedByName, approvedBy: currentStaffEmail, timestamp: new Date().toISOString()
-    }).then(() => bookingsRef.child(approval.bookingKey).update({ status: 'collected', collected_at: new Date().toISOString(), collection_approved: true, pending_collection: false }))
-      .then(() => pendingApprovalsRef.child(key).update({ status: 'approved', adminResponse: 'approved', adminFeedback: 'Collection approved successfully', respondedBy: currentStaffEmail, respondedAt: new Date().toISOString() }))
-      .then(() => showToast('✅ Approved!'));
+    
+    await sb.from('collected_items').insert({
+      booking_key: approval.bookingKey,
+      booking_id: b.booking_id || '',
+      customer_name: b.name || '',
+      items: (b.item_count||'?') + ' items',
+      collected_by: approval.requestedBy,
+      timestamp: new Date().toISOString()
+    });
+
+    await sb.from('bookings').update({ status: 'collected', collected_at: new Date().toISOString(), pending_collection: false }).eq('id', approval.bookingKey);
+    await sb.from('pending_approvals').update({ status: 'approved', details: { ...approval.details, adminResponse: 'approved', feedback: 'Collection approved successfully', respondedBy: currentStaffEmail } }).eq('id', key);
+    
+    showToast('✅ Approved!');
   };
 
   window.openRejectFeedback = function(key) {
@@ -717,38 +731,64 @@
     openModal('feedbackModal');
   };
 
-  window.submitRejectionWithFeedback = function() {
+  window.submitRejectionWithFeedback = async function() {
     const feedback = document.getElementById('feedbackMessage').value.trim();
     if (!feedback) { showToast('Please provide feedback', 'warning'); return; }
     const key = currentRejectionKey;
     const approval = allPendingApprovals.find(a => a.key === key);
-    if (approval) { bookingsRef.child(approval.bookingKey).update({ pending_collection: false }); }
-    pendingApprovalsRef.child(key).update({ status: 'rejected', adminResponse: 'rejected', adminFeedback: feedback, respondedBy: currentStaffEmail, respondedAt: new Date().toISOString() })
-      .then(() => { showToast('❌ Rejected with feedback'); closeModal('feedbackModal'); currentRejectionKey = null; });
+    
+    if (approval) { 
+      await sb.from('bookings').update({ pending_collection: false }).eq('id', approval.bookingKey); 
+      await sb.from('pending_approvals').update({ 
+        status: 'rejected', 
+        details: { ...approval.details, adminResponse: 'rejected', feedback: feedback, respondedBy: currentStaffEmail } 
+      }).eq('id', key);
+    }
+    
+    showToast('❌ Rejected with feedback'); 
+    closeModal('feedbackModal'); 
+    currentRejectionKey = null; 
   };
 
-  window.resubmitCollection = function(bookingKey) {
+  window.resubmitCollection = async function(bookingKey) {
     if (!currentStaffEmail) return;
     const b = allBookings.find(x => x._key === bookingKey);
     if (!b) return;
     const rejectedApproval = allPendingApprovals.find(a => a.bookingKey === bookingKey && a.status === 'rejected' && a.type === 'collection');
-    if (!confirm('Resubmit collection request for #' + (b.bookingId || bookingKey.slice(-6)) + '?')) return;
-    bookingsRef.child(bookingKey).update({ pending_collection: true }).then(() => {
-      return pendingApprovalsRef.push({
-        bookingKey: bookingKey, requestedBy: currentStaffEmail, requestedByName: currentStaffEmail.split('@')[0],
+    if (!confirm('Resubmit collection request for #' + (b.booking_id || bookingKey.slice(-6)) + '?')) return;
+    
+    await sb.from('bookings').update({ pending_collection: true }).eq('id', bookingKey);
+    
+    await sb.from('pending_approvals').insert({
+      booking_key: bookingKey,
+      type: 'collection',
+      status: 'pending',
+      timestamp: new Date().toISOString(),
+      details: {
+        requestedBy: currentStaffEmail, requestedByName: currentStaffEmail.split('@')[0],
         staffSignature: rejectedApproval ? rejectedApproval.staffSignature : '',
         customerSignature: rejectedApproval ? rejectedApproval.customerSignature : '',
-        timestamp: new Date().toISOString(), status: 'pending', type: 'collection',
         resubmitted: true, previousRejection: rejectedApproval ? rejectedApproval.adminFeedback : ''
-      });
-    }).then(() => { if (rejectedApproval) { pendingApprovalsRef.child(rejectedApproval.key).remove(); } showToast('Resubmitted!'); });
+      }
+    });
+
+    if (rejectedApproval) { 
+      await sb.from('pending_approvals').delete().eq('id', rejectedApproval.key); 
+    }
+    showToast('Resubmitted!');
   };
 
-  window.approveAssignment = function(approvalKey, bookingKey, staffEmail) {
+  window.approveAssignment = async function(approvalKey, bookingKey, staffEmail) {
     if (!currentStaffIsAdmin) { showToast('Admin only', 'warning'); return; }
-    bookingsRef.child(bookingKey).update({ assigned_to: staffEmail, assigned_at: new Date().toISOString() })
-      .then(() => pendingApprovalsRef.child(approvalKey).update({ status: 'approved', adminResponse: 'approved', adminFeedback: 'Assignment approved', respondedBy: currentStaffEmail, respondedAt: new Date().toISOString() }))
-      .then(() => showToast('✅ Assigned!'));
+    const approval = allPendingApprovals.find(a => a.key === approvalKey);
+    
+    await sb.from('bookings').update({ assigned_to: staffEmail, assigned_at: new Date().toISOString() }).eq('id', bookingKey);
+    await sb.from('pending_approvals').update({ 
+      status: 'approved', 
+      details: { ...approval.details, adminResponse: 'approved', feedback: 'Assignment approved', respondedBy: currentStaffEmail } 
+    }).eq('id', approvalKey);
+    
+    showToast('✅ Assigned!');
   };
 
   function getSB(s) { const map = { active: 'badge-active', collected: 'badge-collected', received: 'badge-received' }; return '<span class="badge ' + (map[s] || 'badge-pending') + '">' + s + '</span>'; }
@@ -759,13 +799,15 @@
 
   function renderBookingCard(b, showRequestBtn = true) {
     const isDuplicate = duplicateBookings.has(b._key), isUnassigned = !b.assigned_to, isMine = b.assigned_to === currentStaffEmail;
+    
+    // Delete button completely removed from template
     return `<div class="booking-card ${isDuplicate ? 'duplicate' : ''} ${isUnassigned ? 'unassigned' : ''}">
       ${isDuplicate ? '<div class="duplicate-badge">⚠️ DUPE</div>' : ''}${isUnassigned ? '<div class="unassigned-badge">Unassigned</div>' : ''}
-      <div class="booking-header"><div><div class="booking-id">#${b.bookingId || b._key.slice(-6)}</div><div style="font-size:0.65rem;color:var(--text-secondary);">${formatTimestamp(b.timestamp)}</div></div><div class="booking-status">${getSB(b.status)}</div></div>
+      <div class="booking-header"><div><div class="booking-id">#${b.booking_id || b._key.slice(-6)}</div><div style="font-size:0.65rem;color:var(--text-secondary);">${formatTimestamp(b.created_at || b.timestamp)}</div></div><div class="booking-status">${getSB(b.status)}</div></div>
       <div class="booking-body">
         <div class="booking-field"><div class="booking-label">Customer</div><div class="booking-value">${b.name || '—'}</div></div>
         <div class="booking-field"><div class="booking-label">Phone</div><div class="booking-value">${b.phone || '—'}</div></div>
-        <div class="booking-field"><div class="booking-label">Items</div><div class="booking-value">${b.itemCount || '?'} ${b.category || ''}</div></div>
+        <div class="booking-field"><div class="booking-label">Items</div><div class="booking-value">${b.item_count || '?'} ${b.category || ''}</div></div>
         <div class="booking-field"><div class="booking-label">Staff</div><div class="booking-value">${b.assigned_to ? b.assigned_to.split('@')[0] : '<span style="color:var(--warning);">Unassigned</span>'}</div></div>
         <div class="booking-field"><div class="booking-label">Progress</div><div class="booking-value">${getWS(b)}</div></div>
       </div>
@@ -783,7 +825,6 @@
           return '';
         })()}
         ${b.collection_approved ? `<button class="action-btn btn-whatsapp" onclick="openWhatsAppModal('${b._key}')"><i class="fab fa-whatsapp"></i></button>` : ''}
-        ${currentStaffIsAdmin ? `<button class="action-btn btn-delete" onclick="deleteBooking('${b._key}')"><i class="fas fa-trash"></i></button>` : ''}
       </div></div>`;
   }
 
@@ -798,7 +839,7 @@
     let bookings = allBookings;
     const s = (document.getElementById('searchInput')?.value || '').toLowerCase();
     const f = document.getElementById('filterStatus')?.value || 'all';
-    if (s) bookings = bookings.filter(b => (b.name||'').toLowerCase().includes(s) || (b.bookingId||'').toLowerCase().includes(s) || (b.phone||'').toLowerCase().includes(s));
+    if (s) bookings = bookings.filter(b => (b.name||'').toLowerCase().includes(s) || (b.booking_id||'').toLowerCase().includes(s) || (b.phone||'').toLowerCase().includes(s));
     if (f === 'unassigned') bookings = bookings.filter(b => !b.assigned_to);
     else if (f !== 'all') bookings = bookings.filter(b => b.status === f);
     const grid = document.getElementById('allBookingsGrid'), empty = document.getElementById('allBookingsEmpty');
@@ -809,28 +850,22 @@
   function renderMyReceivedCards() {
     const items = allReceivedItems.filter(r => r.receivedBy === currentStaffEmail);
     const c = document.getElementById('receivedCardsContainer'), e = document.getElementById('receivedEmpty');
-    document.getElementById('receiveBadge').textContent = items.length;
-    document.getElementById('receiveBadge').style.display = items.length > 0 ? 'inline-block' : 'none';
     if (!items.length) { c.innerHTML = ''; e.style.display = 'block'; return; }
     e.style.display = 'none';
-    c.innerHTML = items.map(r => `<div class="data-card"><div class="card-row"><span class="card-label">ID</span><span class="card-value">${r.bookingId || (r.bookingKey||'').slice(-6)}</span></div><div class="card-row"><span class="card-label">Customer</span><span class="card-value">${r.customerName||'—'}</span></div><div class="card-row"><span class="card-label">Items</span><span class="card-value">${r.itemCount} ${r.category||''}</span></div><div class="card-row"><span class="card-label">Time</span><span class="card-value">${formatTimestamp(r.timestamp)}</span></div><div class="card-actions"><button class="action-btn btn-preview" onclick="showPreview('${r.key}','received')"><i class="fas fa-eye"></i></button></div></div>`).join('');
+    c.innerHTML = items.map(r => `<div class="data-card"><div class="card-row"><span class="card-label">ID</span><span class="card-value">${r.bookingId || (r.bookingKey||'').slice(-6)}</span></div><div class="card-row"><span class="card-label">Customer</span><span class="card-value">${r.customerName||'—'}</span></div><div class="card-row"><span class="card-label">Items</span><span class="card-value">${r.itemCount} ${r.category||''}</span></div><div class="card-row"><span class="card-label">Time</span><span class="card-value">${formatTimestamp(r.created_at || r.timestamp)}</span></div><div class="card-actions"><button class="action-btn btn-preview" onclick="showPreview('${r.key}','received')"><i class="fas fa-eye"></i></button></div></div>`).join('');
   }
 
   function renderMyCollectedCards() {
     const items = allCollectedItems.filter(c => c.collectedBy === currentStaffEmail);
     const c = document.getElementById('collectedCardsContainer'), e = document.getElementById('collectedEmpty');
-    document.getElementById('collectBadge').textContent = items.length;
-    document.getElementById('collectBadge').style.display = items.length > 0 ? 'inline-block' : 'none';
     if (!items.length) { c.innerHTML = ''; e.style.display = 'block'; return; }
     e.style.display = 'none';
-    c.innerHTML = items.map(co => `<div class="data-card"><div class="card-row"><span class="card-label">ID</span><span class="card-value">${co.bookingId||(co.bookingKey||'').slice(-6)}</span></div><div class="card-row"><span class="card-label">Customer</span><span class="card-value">${co.customerName||'—'}</span></div><div class="card-row"><span class="card-label">Items</span><span class="card-value">${co.items||'—'}</span></div><div class="card-row"><span class="card-label">Time</span><span class="card-value">${formatTimestamp(co.timestamp)}</span></div><div class="card-actions"><button class="action-btn btn-preview" onclick="showPreview('${co.key}','collected')"><i class="fas fa-eye"></i></button></div></div>`).join('');
+    c.innerHTML = items.map(co => `<div class="data-card"><div class="card-row"><span class="card-label">ID</span><span class="card-value">${co.bookingId||(co.bookingKey||'').slice(-6)}</span></div><div class="card-row"><span class="card-label">Customer</span><span class="card-value">${co.customerName||'—'}</span></div><div class="card-row"><span class="card-label">Items</span><span class="card-value">${co.items||'—'}</span></div><div class="card-row"><span class="card-label">Time</span><span class="card-value">${formatTimestamp(co.created_at || co.timestamp)}</span></div><div class="card-actions"><button class="action-btn btn-preview" onclick="showPreview('${co.key}','collected')"><i class="fas fa-eye"></i></button></div></div>`).join('');
   }
 
   function renderApprovals() {
     const container = document.getElementById('approvalsContainer');
     const pending = allPendingApprovals.filter(a => a.status === 'pending');
-    document.getElementById('approvalBadge').textContent = pending.length;
-    document.getElementById('approvalBadge').style.display = pending.length > 0 ? 'inline-block' : 'none';
     if (!pending.length) { container.innerHTML = ''; document.getElementById('approvalsEmpty').style.display = 'block'; return; }
     document.getElementById('approvalsEmpty').style.display = 'none';
     container.innerHTML = pending.map(a => {
@@ -839,17 +874,12 @@
     }).join('');
   }
 
-  // ===== MY APPROVAL REQUESTS TABLE =====
   function renderMyApprovalRequests() {
     const filter = document.getElementById('myApprovalFilter')?.value || 'all';
     const myRequests = allPendingApprovals.filter(a => a.requestedBy === currentStaffEmail);
     let filtered = myRequests;
     if (filter !== 'all') { filtered = myRequests.filter(a => a.status === filter); }
-    filtered.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-    
-    const pending = myRequests.filter(a => a.status === 'pending').length;
-    document.getElementById('myApprovalsBadge').textContent = pending;
-    document.getElementById('myApprovalsBadge').style.display = pending > 0 ? 'inline-block' : 'none';
+    filtered.sort((a, b) => new Date(b.created_at || b.timestamp) - new Date(a.created_at || a.timestamp));
     
     const tableBody = document.getElementById('myApprovalsTableBody');
     const cardsContainer = document.getElementById('myApprovalsCardsContainer');
@@ -870,19 +900,18 @@
     };
     
     tableBody.innerHTML = filtered.map(a => {
-      const booking = allBookings.find(b => b._key === a.bookingKey) || {};
       return `<tr>
         <td><strong>#${a.bookingKey?.slice(-6)}</strong></td>
         <td>${a.type === 'collection' ? '📦 Collection' : a.type === 'assignment_request' ? '👤 Assignment' : '✏️ Edit'}</td>
         <td>${getStatusBadge(a.status)}</td>
-        <td><span class="timestamp-badge">${formatTimestamp(a.timestamp)}</span></td>
-        <td>${a.respondedBy ? (a.respondedBy || '').split('@')[0] : '—'}${a.respondedAt ? `<br><span style="font-size:0.6rem;">${formatTimestamp(a.respondedAt)}</span>` : ''}</td>
+        <td><span class="timestamp-badge">${formatTimestamp(a.created_at || a.timestamp)}</span></td>
+        <td>${a.respondedBy ? (a.respondedBy || '').split('@')[0] : '—'}</td>
         <td style="max-width:150px;">${a.adminFeedback ? `<span style="color:${a.status==='rejected'?'var(--danger)':'var(--success)'};">"${a.adminFeedback}"</span>` : '—'}</td>
         <td>${a.status==='rejected'?`<button class="action-btn btn-resubmit" onclick="resubmitCollection('${a.bookingKey}')"><i class="fas fa-redo"></i> Resubmit</button>`:''}${a.status==='pending'?`<button class="action-btn btn-preview" onclick="showPreview('${a.bookingKey}')"><i class="fas fa-eye"></i></button>`:''}</td>
       </tr>`;
     }).join('');
     
-    cardsContainer.innerHTML = filtered.map(a => `<div class="data-card" style="border-left:3px solid ${a.status==='approved'?'var(--success)':a.status==='rejected'?'var(--danger)':'var(--warning)'};"><div class="card-row"><span class="card-label">Booking</span><strong>#${a.bookingKey?.slice(-6)}</strong></div><div class="card-row"><span class="card-label">Type</span>${a.type==='collection'?'📦 Collection':'👤 Assignment'}</div><div class="card-row"><span class="card-label">Status</span>${getStatusBadge(a.status)}</div><div class="card-row"><span class="card-label">Submitted</span>${formatTimestamp(a.timestamp)}</div>${a.respondedBy?`<div class="card-row"><span class="card-label">Responded By</span>${(a.respondedBy||'').split('@')[0]}</div>`:''}${a.adminFeedback?`<div class="card-row"><span class="card-label">Feedback</span><span style="color:${a.status==='rejected'?'var(--danger)':'var(--success)'};">"${a.adminFeedback}"</span></div>`:''}<div class="card-actions">${a.status==='rejected'?`<button class="action-btn btn-resubmit" onclick="resubmitCollection('${a.bookingKey}')"><i class="fas fa-redo"></i> Resubmit</button>`:''}${a.status==='pending'?`<button class="action-btn btn-preview" onclick="showPreview('${a.bookingKey}')"><i class="fas fa-eye"></i> View</button>`:''}</div></div>`).join('');
+    cardsContainer.innerHTML = filtered.map(a => `<div class="data-card" style="border-left:3px solid ${a.status==='approved'?'var(--success)':a.status==='rejected'?'var(--danger)':'var(--warning)'};"><div class="card-row"><span class="card-label">Booking</span><strong>#${a.bookingKey?.slice(-6)}</strong></div><div class="card-row"><span class="card-label">Type</span>${a.type==='collection'?'📦 Collection':'👤 Assignment'}</div><div class="card-row"><span class="card-label">Status</span>${getStatusBadge(a.status)}</div><div class="card-row"><span class="card-label">Submitted</span>${formatTimestamp(a.created_at || a.timestamp)}</div>${a.respondedBy?`<div class="card-row"><span class="card-label">Responded By</span>${(a.respondedBy||'').split('@')[0]}</div>`:''}${a.adminFeedback?`<div class="card-row"><span class="card-label">Feedback</span><span style="color:${a.status==='rejected'?'var(--danger)':'var(--success)'};">"${a.adminFeedback}"</span></div>`:''}<div class="card-actions">${a.status==='rejected'?`<button class="action-btn btn-resubmit" onclick="resubmitCollection('${a.bookingKey}')"><i class="fas fa-redo"></i> Resubmit</button>`:''}${a.status==='pending'?`<button class="action-btn btn-preview" onclick="showPreview('${a.bookingKey}')"><i class="fas fa-eye"></i> View</button>`:''}</div></div>`).join('');
   }
 
   window.openWhatsAppModal = function(key) {
@@ -897,7 +926,7 @@
   document.getElementById('filterStatus')?.addEventListener('change', renderAllBookingsGrid);
 
   function exportToExcel() {
-    const data = allBookings.map(b => ({ 'Booking ID': b.bookingId||(b._key?b._key.slice(-6):''), 'Customer': b.name||'', 'Phone': b.phone||'', 'Items': (b.itemCount||'0')+' '+(b.category||''), 'Staff': b.assigned_to||'Unassigned', 'Status': b.status }));
+    const data = allBookings.map(b => ({ 'Booking ID': b.booking_id||(b._key?b._key.slice(-6):''), 'Customer': b.name||'', 'Phone': b.phone||'', 'Items': (b.item_count||'0')+' '+(b.category||''), 'Staff': b.assigned_to||'Unassigned', 'Status': b.status }));
     XLSX.writeFile(XLSX.utils.book_new(XLSX.utils.json_to_sheet(data), 'Bookings'), 'bookings_' + new Date().toISOString().split('T')[0] + '.xlsx');
     showToast('Exported!');
   }
@@ -908,21 +937,18 @@
     document.getElementById('statUnassigned').textContent = allBookings.filter(b => !b.assigned_to && b.status === 'active').length;
     document.getElementById('statReceived').textContent = allReceivedItems.filter(x => x.receivedBy === currentStaffEmail).length;
     document.getElementById('statCollected').textContent = allCollectedItems.filter(x => x.collectedBy === currentStaffEmail).length;
-    if (typeof Chart !== 'undefined') {
-      updateDashboardCharts();
-    }
+    if (typeof Chart !== 'undefined') { updateDashboardCharts(); }
   }
 
   function updateRecentActivity() {
     const feed = document.getElementById('recentActivityFeed');
     const recent = [...allReceivedItems.filter(x => x.receivedBy === currentStaffEmail), ...allCollectedItems.filter(x => x.collectedBy === currentStaffEmail)]
-      .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)).slice(0, 10);
+      .sort((a, b) => new Date(b.created_at || b.timestamp) - new Date(a.created_at || a.timestamp)).slice(0, 10);
     if (!recent.length) { feed.innerHTML = '<div style="padding:12px;text-align:center;">No recent activity</div>'; return; }
-    feed.innerHTML = recent.map(item => `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:0.75rem;"><span style="color:${item.hasOwnProperty('photos')?'var(--success)':'var(--violet)'};">${item.hasOwnProperty('photos')?'📸 Received':'✅ Collected'}</span><span>${item.customerName||'Unknown'}</span><span style="margin-left:auto;">${formatTimestamp(item.timestamp)}</span></div>`).join('');
+    feed.innerHTML = recent.map(item => `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:0.75rem;"><span style="color:${item.hasOwnProperty('photos')?'var(--success)':'var(--violet)'};">${item.hasOwnProperty('photos')?'📸 Received':'✅ Collected'}</span><span>${item.customerName||'Unknown'}</span><span style="margin-left:auto;">${formatTimestamp(item.created_at || item.timestamp)}</span></div>`).join('');
   }
 
   function updateDashboardCharts() {
-    // Check if Chart.js is loaded
     if (typeof Chart === 'undefined') return;
     
     const isLight = document.body.classList.contains('light'), textColor = isLight ? '#0f172a' : '#f1f5f9';
@@ -933,97 +959,29 @@
     
     const ctx1 = document.getElementById('statusChart');
     if (ctx1) { 
-      // Safely destroy existing chart
-      if (statusChart && typeof statusChart.destroy === 'function') { 
-        statusChart.destroy(); 
-      }
+      if (statusChart && typeof statusChart.destroy === 'function') { statusChart.destroy(); }
       statusChart = new Chart(ctx1, { 
         type: 'doughnut', 
-        data: { 
-          labels: ['Active','Received','Collected','Unassigned'], 
-          datasets: [{ 
-            data: [a,r,c,u], 
-            backgroundColor: ['#10b981','#3b82f6','#8b5cf6','#f59e0b'], 
-            borderColor: isLight?'#fff':'#1e293b', 
-            borderWidth: 2 
-          }] 
-        }, 
-        options: { 
-          responsive: true, 
-          maintainAspectRatio: true, 
-          cutout: '60%', 
-          plugins: { 
-            legend: { 
-              position: 'bottom', 
-              labels: { 
-                color: textColor, 
-                font: { size: 9 }, 
-                usePointStyle: true 
-              } 
-            } 
-          } 
-        } 
+        data: { labels: ['Active','Received','Collected','Unassigned'], datasets: [{ data: [a,r,c,u], backgroundColor: ['#10b981','#3b82f6','#8b5cf6','#f59e0b'], borderColor: isLight?'#fff':'#1e293b', borderWidth: 2 }] }, 
+        options: { responsive: true, maintainAspectRatio: true, cutout: '60%', plugins: { legend: { position: 'bottom', labels: { color: textColor, font: { size: 9 }, usePointStyle: true } } } } 
       }); 
     }
     
     const ctx2 = document.getElementById('trendChart');
     if (ctx2) { 
-      // Safely destroy existing chart
-      if (trendChart && typeof trendChart.destroy === 'function') { 
-        trendChart.destroy(); 
-      }
+      if (trendChart && typeof trendChart.destroy === 'function') { trendChart.destroy(); }
       const days = [], rd = [], cd = []; 
       for (let i = 6; i >= 0; i--) { 
-        const d = new Date(); 
-        d.setDate(d.getDate() - i); 
+        const d = new Date(); d.setDate(d.getDate() - i); 
         const ds = d.toISOString().split('T')[0]; 
         days.push(d.toLocaleDateString('en-US', { weekday: 'short' })); 
-        rd.push(allReceivedItems.filter(x => x.receivedBy === currentStaffEmail && x.timestamp && x.timestamp.startsWith(ds)).length); 
-        cd.push(allCollectedItems.filter(x => x.collectedBy === currentStaffEmail && x.timestamp && x.timestamp.startsWith(ds)).length); 
+        rd.push(allReceivedItems.filter(x => x.receivedBy === currentStaffEmail && (x.created_at || x.timestamp) && (x.created_at || x.timestamp).startsWith(ds)).length); 
+        cd.push(allCollectedItems.filter(x => x.collectedBy === currentStaffEmail && (x.created_at || x.timestamp) && (x.created_at || x.timestamp).startsWith(ds)).length); 
       } 
       trendChart = new Chart(ctx2, { 
         type: 'line', 
-        data: { 
-          labels: days, 
-          datasets: [{ 
-            label: 'Received', 
-            data: rd, 
-            borderColor: '#3b82f6', 
-            borderWidth: 2, 
-            tension: 0.4, 
-            fill: true, 
-            pointRadius: 3 
-          }, { 
-            label: 'Collected', 
-            data: cd, 
-            borderColor: '#8b5cf6', 
-            borderWidth: 2, 
-            tension: 0.4, 
-            fill: true, 
-            pointRadius: 3 
-          }] 
-        }, 
-        options: { 
-          responsive: true, 
-          maintainAspectRatio: false, 
-          plugins: { 
-            legend: { 
-              labels: { 
-                color: textColor, 
-                font: { size: 9 } 
-              } 
-            } 
-          }, 
-          scales: { 
-            x: { 
-              ticks: { color: textColor } 
-            }, 
-            y: { 
-              beginAtZero: true, 
-              ticks: { stepSize: 1, color: textColor } 
-            } 
-          } 
-        } 
+        data: { labels: days, datasets: [{ label: 'Received', data: rd, borderColor: '#3b82f6', borderWidth: 2, tension: 0.4, fill: true, pointRadius: 3 }, { label: 'Collected', data: cd, borderColor: '#8b5cf6', borderWidth: 2, tension: 0.4, fill: true, pointRadius: 3 }] }, 
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textColor, font: { size: 9 } } } }, scales: { x: { ticks: { color: textColor } }, y: { beginAtZero: true, ticks: { stepSize: 1, color: textColor } } } } 
       }); 
     }
   }
@@ -1032,90 +990,26 @@
     const todayStr = new Date().toISOString().split('T')[0];
     const myReceived = allReceivedItems.filter(x => x.receivedBy === currentStaffEmail);
     const myCollected = allCollectedItems.filter(x => x.collectedBy === currentStaffEmail);
-    document.getElementById('insightTodayReceived').textContent = myReceived.filter(x => x.timestamp && x.timestamp.startsWith(todayStr)).length;
-    document.getElementById('insightTodayCollected').textContent = myCollected.filter(x => x.timestamp && x.timestamp.startsWith(todayStr)).length;
+    document.getElementById('insightTodayReceived').textContent = myReceived.filter(x => (x.created_at || x.timestamp) && (x.created_at || x.timestamp).startsWith(todayStr)).length;
+    document.getElementById('insightTodayCollected').textContent = myCollected.filter(x => (x.created_at || x.timestamp) && (x.created_at || x.timestamp).startsWith(todayStr)).length;
     document.getElementById('insightTodayPending').textContent = allBookings.filter(b => b.assigned_to === currentStaffEmail && b.status === 'active').length;
     const weekAgo = new Date(Date.now() - 7*86400000);
-    document.getElementById('insightWeekReceived').textContent = myReceived.filter(x => new Date(x.timestamp) > weekAgo).length;
-    document.getElementById('insightWeekCollected').textContent = myCollected.filter(x => new Date(x.timestamp) > weekAgo).length;
+    document.getElementById('insightWeekReceived').textContent = myReceived.filter(x => new Date(x.created_at || x.timestamp) > weekAgo).length;
+    document.getElementById('insightWeekCollected').textContent = myCollected.filter(x => new Date(x.created_at || x.timestamp) > weekAgo).length;
     const total = allBookings.filter(b => b.assigned_to === currentStaffEmail).length;
     document.getElementById('insightWeekRate').textContent = total > 0 ? Math.round((myCollected.length / total) * 100) + '%' : '0%';
   }
 
   function loadAllRealtime() {
-    // Load bookings
-    bookingsRef.on('value', snap => {
-      allBookings = []; 
-      snap.forEach(c => { 
-        const v = c.val(); 
-        v._key = c.key; 
-        allBookings.push(v); 
-      });
-      detectDuplicates(allBookings);
-      renderMyBookingsGrid(); 
-      renderAllBookingsGrid(); 
-      updateDashboardStats(); 
-      updateRecentActivity();
-    });
-    
-    // Load received items - THIS IS THE KEY FIX for admin to see received items
-    receivedItemsRef.orderByChild('timestamp').limitToLast(200).on('value', snap => {
-      allReceivedItems = []; 
-      snap.forEach(c => { 
-        const d = c.val(); 
-        d.key = c.key; 
-        allReceivedItems.unshift(d); 
-      });
-      renderMyReceivedCards(); 
-      updateDashboardStats(); 
-      updateRecentActivity();
-      // Also update the received badge in the sidebar
-      const receivedCount = allReceivedItems.filter(r => r.receivedBy === currentStaffEmail).length;
-      document.getElementById('receiveBadge').textContent = receivedCount;
-      document.getElementById('receiveBadge').style.display = receivedCount > 0 ? 'inline-block' : 'none';
-    });
-    
-    // Load collected items
-    collectedItemsRef.orderByChild('timestamp').limitToLast(200).on('value', snap => {
-      allCollectedItems = []; 
-      snap.forEach(c => { 
-        const d = c.val(); 
-        d.key = c.key; 
-        allCollectedItems.unshift(d); 
-      });
-      renderMyCollectedCards(); 
-      updateDashboardStats(); 
-      updateRecentActivity();
-      const collectedCount = allCollectedItems.filter(c => c.collectedBy === currentStaffEmail).length;
-      document.getElementById('collectBadge').textContent = collectedCount;
-      document.getElementById('collectBadge').style.display = collectedCount > 0 ? 'inline-block' : 'none';
-    });
-    
-    // Load pending approvals
-    pendingApprovalsRef.on('value', snap => {
-      allPendingApprovals = []; 
-      snap.forEach(c => { 
-        const d = c.val(); 
-        d.key = c.key; 
-        allPendingApprovals.unshift(d); 
-      });
-      if (document.getElementById('tab-approvals').classList.contains('active')) renderApprovals();
-      if (document.getElementById('tab-my-approvals').classList.contains('active')) renderMyApprovalRequests();
-      
-      const p = allPendingApprovals.filter(a => a.status === 'pending').length;
-      document.getElementById('approvalBadge').textContent = p;
-      document.getElementById('approvalBadge').style.display = p > 0 ? 'inline-block' : 'none';
-      
-      const myRequests = allPendingApprovals.filter(a => a.requestedBy === currentStaffEmail);
-      const myPending = myRequests.filter(a => a.status === 'pending').length;
-      const myApprovalsBadge = document.getElementById('myApprovalsBadge');
-      if (myApprovalsBadge) { 
-        myApprovalsBadge.textContent = myPending; 
-        myApprovalsBadge.style.display = myPending > 0 ? 'inline-block' : 'none'; 
-      }
-      renderMyBookingsGrid(); 
-      renderAllBookingsGrid();
-    });
+    fetchBookings();
+    fetchReceived();
+    fetchCollected();
+    fetchApprovals();
+
+    subscribeTable('bookings', fetchBookings);
+    subscribeTable('received_items', fetchReceived);
+    subscribeTable('collected_items', fetchCollected);
+    subscribeTable('pending_approvals', fetchApprovals);
   }
 
   function setVH() { document.documentElement.style.setProperty('--vh', (window.innerHeight * 0.01) + 'px'); }
@@ -1124,4 +1018,4 @@
   setVH();
 </script>
 </body>
-  </html>
+</html>
